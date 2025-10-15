@@ -77,26 +77,89 @@ for(const [symbol,count] of Object.entries(SymbolCount)){
         reelsSymbols.splice(randomIndex, 1); 
         
     }
-    reels[i].push('\n'); 
+    
  } 
- for(let i = 0 ; i <= COLS ; i ++){
-    for(let j = 0 ; j <= ROWS ; j ++){
-        if(reels[i][j] === '\n' ){
-            reels[i].pop('\n'); 
-        }
-    }
- }
 return reels; 
 }; 
 
+const transpose = (reels)=>{
+    const rows = []; 
+    for(let i = 0 ; i < ROWS; i ++){
+        rows.push([]); 
+        for(let j = 0 ; j < COLS; j ++){
+            rows[i].push(reels[j][i]); 
+        }
+    }
+    return rows; 
+}; 
 
+const getRows = (rows) =>{
+    for (const row of rows){
+        let rowstring = ""; 
+        for(const [i, symbol] of row.entries()){
+            rowstring += symbol; 
+            if(i != row.length - 1){
+                rowstring += " | "; 
+            }
+        }
+        console.log(rowstring); 
+    }
+}
+
+const getWinnings = (balance, rows, bet, lines) => {
+     let winnings = 0; 
+    for(let row = 0 ; row < lines ; row ++){
+        const symbols = rows[row]; 
+        let allsame = true; 
+
+        for(const symbol of symbols){
+                if(symbol != symbols[0]){
+                    allsame = false; 
+                    break; 
+                }
+        }
+       if(allsame){
+        winnings = bet * SymbolValues[symbols[0]]; 
+        balance = balance + winnings; 
+        console.log ("your winnigs are " + winnings +" $ \n" +"Your balance is " + balance + " $."); 
+        return balance; 
+    }
+       else {
+        balance = balance - bet; 
+       console.log ("your winnigs are " + winnings +" $ \n" +"Your balance is " + balance + " $."); 
+       return balance;  
+    }
+    }
+    
+}
+
+const game = () => {
+let balance = deposit(); 
+let play; 
+do{
+    if(balance <= 0){
+        console.log(" You ran out of balance. "); 
+        play = false; 
+         break; 
+    }
+    console.log("your balance is " + balance + " $."); 
+const NumberOfLines = getNumberOfLines(); 
+console.log(NumberOfLines); 
+
+const bet = Bet(balance, NumberOfLines); 
 const reel = spin();
-console.log(reel); 
-
-// let balance = deposit();
-// console.log(balance);  
-
-// const NumberOfLines = getNumberOfLines(); 
-// console.log(NumberOfLines); 
-
-// const bet = Bet(balance, NumberOfLines); 
+const treel = transpose(reel); 
+getRows(treel); 
+balance = getWinnings( balance, treel,bet, NumberOfLines); 
+console.log(balance);
+let con = prompt("do you want to play game press y or yes: ");
+if(con === "yes" || con === "y" || con === "Y" || con === "Yes"){
+    play = true;  
+} 
+else {
+    play = false; 
+    break; 
+}
+} while(play); 
+}; 
+game(); 
